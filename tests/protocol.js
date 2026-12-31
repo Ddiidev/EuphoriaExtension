@@ -6,8 +6,11 @@ const os = require("os");
 const path = require("path");
 const { pathToFileURL, fileURLToPath } = require("url");
 
-const root = fs.mkdtempSync(path.join(os.tmpdir(), "eu projeto + "));
-const uri = file => pathToFileURL(path.resolve(root, file)).href;
+const root = fs.mkdtempSync(path.join(os.tmpdir(), "eu projeto ~ + "));
+// Windows short names contain '~'. Node can encode it as %7E while the
+// server uses the literal character. Compare file targets, preserving case.
+const uri = file => pathToFileURL(path.resolve(root, file)).href.replace(/~/g, "%7E");
+const location = value => fileURLToPath(value);
 const entry = uri("main.ex"), library = uri("number tools.e");
 const td = uri => ({ textDocument: { uri } });
 const at = (uri, line, character) => ({ ...td(uri), position: {line, character} });
@@ -199,7 +202,7 @@ async function test() {
         "end function","n:","loc",""].join("\n");
     change(entry,text,3);
     const def = await query("definition",at(entry,3,18));
-    assert.equal(def[0].uri,library);
+    assert.equal(location(def[0].uri),location(library));
     assert.equal(def[0].range.start.line,1);
     const sig = (await query("signatureHelp",at(entry,3,29))).signatures[0];
     assert.equal(sig.activeParameter,1);
@@ -209,7 +212,7 @@ async function test() {
     assert(!(await query("completion",at(entry,7,3))).items.some(i => i.label==="local_var"));
     assert.equal((await query("documentSymbol",td(entry)))[0].name,"demo");
     assert.equal((await query("hover",at(entry,4,15))).contents.value,"integer local_var");
-    assert.equal((await query("definition",at(entry,0,15))).uri,library);
+    assert.equal(location((await query("definition",at(entry,0,15))).uri),location(library));
 
     const hover = async pos => (await query("hover",pos))?.contents;
     const docsFile = uri("documentação.ex");
@@ -253,12 +256,13 @@ async function test() {
         "    return scaled","end function"].join("\n"));
     const use = at(entry,3,18);
     const refs = await query("references",{...use,context:{includeDeclaration:false}});
-    assert.deepEqual(refs.map(r=>r.uri).sort(),[entry,second].sort());
+    assert.deepEqual(refs.map(r=>location(r.uri)).sort(),[entry,second].map(location).sort());
     assert.equal((await query("prepareRename",use)).start.character,15);
     const {changes} = await query("rename",{...use,newName:"resize"});
-    assert.deepEqual(Object.keys(changes).sort(),[entry,second,library].sort());
-    assert.deepEqual(changes[second].map(e=>e.range.start.line),[1]);
-    assert.equal(changes[library][0].newText,"resize");
+    assert.deepEqual(Object.keys(changes).map(location).sort(),[entry,second,library].map(location).sort());
+    const edits = new Map(Object.entries(changes).map(([url, list]) => [location(url), list]));
+    assert.deepEqual(edits.get(location(second)).map(e=>e.range.start.line),[1]);
+    assert.equal(edits.get(location(library))[0].newText,"resize");
     await assert.rejects(query("rename",{...use,newName:"end"}),{code:-32602});
     await assert.rejects(query("rename",{...use,newName:"internal"}),{code:-32602});
     const local = await query("rename",{...at(entry,4,15),newName:"total"});
@@ -288,9 +292,9 @@ async function test() {
     fs.writeFileSync(path.join(root,"hidden.e"),"include deep.e\n");
     const imports = uri("imports.ex");
     open(imports, "include bridge.e\n? DEEP\n");
-    assert.equal((await query("definition",at(imports,1,3)))[0].uri,uri("extra/deep.e"));
+    assert.equal(location((await query("definition",at(imports,1,3)))[0].uri),location(uri("extra/deep.e")));
     change(imports, "include hidden.e\n? forwarded\nwithout indirect_includes\n? forwarded\n");
-    assert.equal((await query("definition",at(imports,1,3)))[0].uri,uri("extra/deep.e"));
+    assert.equal(location((await query("definition",at(imports,1,3)))[0].uri),location(uri("extra/deep.e")));
     assert.deepEqual(await query("definition",at(imports,3,3)),[]);
     change(entry,"sequence changed = {1\n",4);
     assert.equal((await query("documentSymbol",td(entry)))[0].name,"changed");

@@ -25,13 +25,16 @@ $runner.UseShellExecute = $false
 $runner.WindowStyle = [Diagnostics.ProcessWindowStyle]::Hidden
 foreach ($argument in @('--user-data-dir', $profile, '--extensions-dir', $extensions,
     '--disable-workspace-trust', '--disable-updates', '--skip-welcome', '--skip-release-notes',
+    '--disable-telemetry', '--disable-crash-reporter',
     '--disable-extension', 'vscode.git', '--disable-extension', 'vscode.github',
     "--extensionDevelopmentPath=$PSScriptRoot/vscode-harness",
     "--extensionTestsPath=$PSScriptRoot/vscode-smoke.js", $open)) {
     $runner.ArgumentList.Add($argument)
 }
 $process = [Diagnostics.Process]::Start($runner)
-if (-not $process.WaitForExit(180000)) { throw "VS Code timeout. Inspect $profile/logs" }
+# A cold profile can spend several minutes starting and closing the editor
+# in addition to the test run, especially when exercising both C compilers.
+if (-not $process.WaitForExit(360000)) { throw "VS Code timeout. Inspect $profile/logs" }
 if ($process.ExitCode -ne 0) { throw "VS Code test failure. Inspect $profile/logs" }
 $outputs = @('ran-file.txt','ran-project.txt','ran-custom.txt','vscode.exe','debug-project.txt')
 if ($SingleFile) { $outputs = @('single.txt','single.exe','debug-single.txt') }
