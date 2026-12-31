@@ -10,6 +10,9 @@ const toRange = range => new vscode.Range(
     range.start.line, range.start.character, range.end.line, range.end.character
 );
 const documentId = document => ({ uri: document.uri.toString() });
+// The bound server needs about 4 s to load on an idle machine and much more
+// while VS Code itself is starting, so 10 s failed intermittently.
+const INITIALIZE_TIMEOUT_MS = 30000;
 
 class Server {
     constructor(executable, args, diagnostics, output, onFailure) {
@@ -253,7 +256,10 @@ class LanguageClient {
                 if (server === this.active) this.failed(error);
             });
             this.session = server;
-            timer = setTimeout(() => server.fail(new Error("Euphoria LSP initialization timed out")), 10000);
+            const started = Date.now();
+            timer = setTimeout(() => server.fail(new Error(
+                "Euphoria LSP initialization timed out after " + INITIALIZE_TIMEOUT_MS / 1000 + " s"
+            )), INITIALIZE_TIMEOUT_MS);
             const result = await server.request("initialize", {
                 processId: process.pid,
                 locale: vscode.env.language,
@@ -269,7 +275,7 @@ class LanguageClient {
             this.active = server;
             this.providers = this.registerProviders(this);
             this.status.update("running", result?.serverInfo?.version);
-            this.output.appendLine("Euphoria LSP ready (PID " + server.child.pid + ")");
+            this.output.appendLine("Euphoria LSP ready (PID " + server.child.pid + ", " + (Date.now() - started) + " ms)");
             return true;
         } catch (error) {
             this.failed(error);
