@@ -1,0 +1,4 @@
+{
+  "restart.title": "Euphoria: Reiniciar LSP",
+  "nativeSyntaxCheck.description": "Verifica a sintaxe com eui -test após uma breve pausa na digitação, sem executar o programa. Os diagnósticos internos continuam ativos se você desmarcar esta opção."
+}

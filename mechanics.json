@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "values": [
+    {"name": "Análise do texto aberto", "group": "analysis", "value": true, "source": "function 0x43fba0"},
+    {"name": "Análise de arquivos incluídos", "group": "analysis", "value": true, "source": "function 0x43fee0"},
+    {"name": "Selecionar declarações por namespace", "group": "scope", "value": true, "source": "function 0x444c50"},
+    {"name": "Listar funções, procedimentos e tipos", "group": "navigation", "value": true, "source": "function 0x444d90"},
+    {"name": "Extensão dos arquivos pesquisados na biblioteca", "group": "completion", "value": ".e (sem distinção de caixa)", "source": "function 0x4461f0"},
+    {"name": "Correspondência de sugestões da biblioteca", "group": "completion", "value": "prefixo", "source": "function 0x4461f0"},
+    {"name": "Inserir include ao aceitar uma sugestão da biblioteca", "group": "completion", "value": true, "source": "function 0x41b5b0"},
+    {"name": "Índice do primeiro argumento", "group": "signature", "value": 1, "source": "function 0x447190"},
+    {"name": "Avançar argumento ao ler a vírgula entre expressões", "group": "signature", "value": true, "source": "function 0x447190"}
+  ]
+}

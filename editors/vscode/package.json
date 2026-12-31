@@ -1,0 +1,126 @@
+{
+  "name": "euphoria-lsp",
+  "displayName": "Euphoria LSP",
+  "description": "OpenEuphoria language server, test explorer, run, build and debug tools.",
+  "publisher": "local-tools",
+  "version": "0.3.5",
+  "engines": { "vscode": "^1.74.0" },
+  "categories": ["Programming Languages", "Debuggers", "Testing"],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onLanguage:euphoria", "onDebugResolve:euphoria",
+    "workspaceContains:**/{t_*,test_*,*_test,*_tests}.{e,ex,exw,exu,eu,ew}"
+  ],
+  "capabilities": { "untrustedWorkspaces": { "supported": false } },
+  "contributes": {
+    "commands": [
+      { "command": "euphoriaLsp.restart", "title": "%restart.title%", "enablement": "isWorkspaceTrusted" },
+      { "command": "euphoriaLsp.run", "title": "Euphoria: Run" },
+      { "command": "euphoriaLsp.runFile", "title": "Euphoria: Run File" },
+      { "command": "euphoriaLsp.runProject", "title": "Euphoria: Run Project" },
+      { "command": "euphoriaLsp.debug", "title": "Euphoria: Debug", "enablement": "!inDebugMode && isWorkspaceTrusted" },
+      { "command": "euphoriaLsp.build", "title": "Euphoria: Build" },
+      { "command": "euphoriaLsp.buildFile", "title": "Euphoria: Build File With…" },
+      { "command": "euphoriaLsp.buildProject", "title": "Euphoria: Build Project With…" }
+    ],
+    "keybindings": [
+      { "command": "euphoriaLsp.run", "key": "ctrl+f5", "when": "editorTextFocus && editorLangId == euphoria && !inDebugMode && isWorkspaceTrusted" },
+      { "command": "euphoriaLsp.build", "key": "ctrl+shift+b", "when": "editorTextFocus && editorLangId == euphoria && isWorkspaceTrusted" }
+    ],
+    "menus": {
+      "editor/context": [
+        { "command": "euphoriaLsp.runFile", "when": "editorLangId == euphoria", "group": "euphoria@1" },
+        { "command": "euphoriaLsp.runProject", "when": "editorLangId == euphoria && workspaceFolderCount > 0", "group": "euphoria@2" },
+        { "command": "euphoriaLsp.buildFile", "when": "editorLangId == euphoria", "group": "euphoria@3" },
+        { "command": "euphoriaLsp.buildProject", "when": "editorLangId == euphoria && workspaceFolderCount > 0", "group": "euphoria@4" }
+      ]
+    },
+    "breakpoints": [{ "language": "euphoria" }],
+    "debuggers": [
+      {
+        "type": "euphoria",
+        "label": "Euphoria",
+        "languages": ["euphoria"],
+        "configurationAttributes": {
+          "launch": {
+            "properties": {
+              "program": { "type": "string", "description": "Euphoria source file or project directory." },
+              "cwd": { "type": "string", "description": "Working directory for the Euphoria program." },
+              "args": { "type": "array", "items": { "type": "string" }, "description": "Arguments passed to the program." },
+              "includePaths": { "type": "array", "items": { "type": "string" }, "description": "Additional include directories." },
+              "euphoriaDir": { "type": "string", "description": "OpenEuphoria installation directory." },
+              "stopOnEntry": { "type": "boolean", "default": false, "description": "Pause at the first executable line." }
+            }
+          }
+        },
+        "initialConfigurations": [{ "name": "Debug Euphoria", "type": "euphoria", "request": "launch" }]
+      }
+    ],
+    "languages": [
+      {
+        "id": "euphoria",
+        "aliases": ["Euphoria", "OpenEuphoria"],
+        "extensions": [".e", ".ex", ".exw", ".exu", ".ew", ".eu"],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "euphoria",
+        "scopeName": "source.euphoria",
+        "path": "./syntaxes/euphoria.tmLanguage.json"
+      }
+    ],
+    "configuration": {
+      "title": "Euphoria LSP",
+      "properties": {
+        "euphoriaLsp.serverPath": {
+          "type": "string",
+          "scope": "machine",
+          "default": "",
+          "description": "Optional absolute path to the Euphoria language server. Leave empty for the bundled server. Restart the LSP from its status bar menu to apply a change."
+        },
+        "euphoriaLsp.euphoriaDir": {
+          "type": "string",
+          "scope": "machine",
+          "default": "",
+          "description": "OpenEuphoria installation folder, containing the include folder."
+        },
+        "euphoriaLsp.nativeSyntaxCheck": {
+          "type": "boolean",
+          "scope": "machine",
+          "default": true,
+          "description": "%nativeSyntaxCheck.description%"
+        },
+        "euphoriaLsp.entryPoint": {
+          "type": "string", "scope": "resource", "default": "",
+          "description": "Project entry file relative to the workspace folder. Used by default when running, building or debugging."
+        },
+        "euphoriaLsp.args": {
+          "type": "array", "scope": "resource", "items": { "type": "string" }, "default": [],
+          "description": "Arguments passed to the Euphoria program, one item per argument."
+        },
+        "euphoriaLsp.buildMode": {
+          "type": "string", "scope": "resource", "default": "bind",
+          "enum": ["bind", "gcc", "watcom", "auto"],
+          "enumDescriptions": ["Bind with eubind", "Translate and compile with GCC", "Translate and compile with Watcom", "Use the default euc compiler"],
+          "description": "Build tool for Ctrl+Shift+B."
+        },
+        "euphoriaLsp.gccEuphoriaDir": {
+          "type": "string", "scope": "machine", "default": "",
+          "description": "Optional OpenEuphoria installation for GCC builds (with bin/eu.a)."
+        },
+        "euphoriaLsp.watcomEuphoriaDir": {
+          "type": "string", "scope": "machine", "default": "",
+          "description": "Optional OpenEuphoria installation for Watcom builds (with bin/eu.lib)."
+        },
+        "euphoriaLsp.includePaths": {
+          "type": "array",
+          "items": { "type": "string" },
+          "default": [],
+          "description": "Additional folders searched for Euphoria includes."
+        }
+      }
+    }
+  }
+}

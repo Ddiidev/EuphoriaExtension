@@ -1,0 +1,4 @@
+{
+  "restart.title": "Euphoria: Restart LSP",
+  "nativeSyntaxCheck.description": "Check open buffers with eui -test after a short pause in typing. The program is not run. Built-in diagnostics stay active when disabled."
+}

@@ -1,0 +1,88 @@
+{
+  "name": "Euphoria",
+  "scopeName": "source.euphoria",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    {
+      "match": "\\b(include)\\s+([^\\s\"'\\x60]+)",
+      "captures": {
+        "1": { "name": "keyword.control.import.euphoria" },
+        "2": { "name": "string.unquoted.include.euphoria" }
+      }
+    },
+    {
+      "match": "\\b(function|procedure|type)\\s+([A-Za-z_][A-Za-z_0-9]*)(?=\\s*\\()",
+      "captures": {
+        "1": { "name": "storage.type.routine.euphoria" },
+        "2": { "name": "entity.name.function.euphoria" }
+      }
+    },
+    {
+      "match": "\\b(namespace|as)\\s+([A-Za-z_][A-Za-z_0-9]*)",
+      "captures": {
+        "1": { "name": "keyword.control.import.euphoria" },
+        "2": { "name": "entity.name.namespace.euphoria" }
+      }
+    },
+    {
+      "name": "entity.name.namespace.euphoria",
+      "match": "\\b[A-Za-z_][A-Za-z_0-9]*(?=\\s*:)"
+    },
+    {
+      "name": "storage.type.euphoria",
+      "match": "\\b(?:atom|integer|object|sequence)\\b"
+    },
+    {
+      "name": "keyword.control.euphoria",
+      "match": "\\b(?:as|break|by|case|constant|continue|do|else|elsedef|elsif|elsifdef|end|entry|enum|exit|export|fallthru|for|function|global|goto|if|ifdef|include|label|loop|namespace|override|procedure|public|retry|return|routine|switch|then|to|type|until|while|with|without)\\b"
+    },
+    {
+      "name": "keyword.operator.euphoria",
+      "match": "\\b(?:and|not|or|xor)\\b|!=|<=|>=|[-+*/&]=?|[=<>?$]"
+    },
+    {
+      "name": "constant.numeric.euphoria",
+      "match": "#[0-9A-Fa-f][0-9A-Fa-f_]*|\\b(?:0[xX][0-9A-Fa-f][0-9A-Fa-f_]*|0[bB][01][01_]*|0[tT][0-7][0-7_]*|0[dD][0-9][0-9_]*|\\d[\\d_]*(?:\\.(?!\\.)\\d*)?(?:[eE][+-]?\\d+)?)|(?<![\\w.])\\.\\d+(?:[eE][+-]?\\d+)?"
+    },
+    {
+      "name": "support.function.euphoria",
+      "match": "\\b[A-Za-z_][A-Za-z_0-9]*(?=\\s*\\()"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        { "name": "comment.line.number-sign.euphoria", "match": "\\A#!.*$" },
+        { "name": "comment.line.double-dash.euphoria", "match": "--.*$" },
+        { "include": "#block-comment" }
+      ]
+    },
+    "block-comment": {
+      "name": "comment.block.euphoria",
+      "begin": "/\\*",
+      "end": "\\*/",
+      "patterns": [{ "include": "#block-comment" }]
+    },
+    "strings": {
+      "patterns": [
+        { "name": "string.quoted.triple.euphoria", "begin": "\"\"\"", "end": "\"\"\"" },
+        { "name": "string.quoted.other.euphoria", "begin": "\\x60", "end": "\\x60" },
+        { "name": "string.quoted.other.euphoria", "begin": "\\b[bx]\"", "end": "\"" },
+        {
+          "name": "string.quoted.double.euphoria",
+          "begin": "\"",
+          "end": "\"|$",
+          "patterns": [{ "include": "#escape" }]
+        },
+        {
+          "name": "string.quoted.single.euphoria",
+          "begin": "'",
+          "end": "'|$",
+          "patterns": [{ "include": "#escape" }]
+        }
+      ]
+    },
+    "escape": { "name": "constant.character.escape.euphoria", "match": "\\\\." }
+  }
+}

@@ -1,0 +1,8 @@
+[package]
+name = "euphoria-lsp"
+version = "0.1.1"
+edition = "2024"
+
+[dependencies]
+serde_json = "1.0"
+url = "2.5"

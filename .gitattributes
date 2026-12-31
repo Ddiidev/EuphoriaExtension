@@ -1,0 +1,7 @@
+* text=auto
+*.e text eol=lf
+*.ex text eol=lf
+*.ps1 text eol=lf
+*.js text eol=lf
+*.yml text eol=lf
+*.png binary

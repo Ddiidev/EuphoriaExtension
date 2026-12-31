@@ -1,0 +1,11 @@
+name = "Euphoria"
+path_suffixes = ["e", "ex", "exw", "exu", "ew", "eu"]
+line_comments = ["-- "]
+block_comment = ["/*", "*/"]
+tab_size = 4
+
+brackets = [
+    { start = "(", end = ")", close = true, newline = false },
+    { start = "[", end = "]", close = true, newline = false },
+    { start = "{", end = "}", close = true, newline = true },
+]

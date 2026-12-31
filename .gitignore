@@ -1,0 +1,25 @@
+# Local notes, captures under test, and build outputs
+/TASK/
+/dist/
+/build/
+**/target/
+**/node_modules/
+*.vsix
+*.exe
+*.edb
+*.il
+*.obj
+*.o
+*.pdb
+*.log
+*.tmp
+ex.err
+ex_crash.err
+ctrace.out
+unittest.dat
+eutest.dat
+.DS_Store
+.vscode/
+.env
+.env.*
+!.env.example
