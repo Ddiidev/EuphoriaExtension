@@ -16,10 +16,18 @@ const td = uri => ({ textDocument: { uri } });
 const at = (uri, line, character) => ({ ...td(uri), position: {line, character} });
 const staging = path.join(root, "área temporária");
 fs.mkdirSync(staging);
+// The macOS temporary directory is often a symlink. Exercise this on
+// other Unix hosts too, including the distinction between a snapshot
+// and an error from a separate included file.
+let temp = staging;
+if (process.platform !== "win32") {
+    temp = path.join(root, "temp-link");
+    fs.symlinkSync(staging, temp, "dir");
+}
 const server = process.env.EUPHORIA_LSP_SERVER;
 const child = spawn(server || process.env.EUI || "eui",
     server ? ["--stdio"] : ["-batch", path.resolve(__dirname, "../src/server.ex"), "--stdio"],
-    { cwd: root, windowsHide: true, env: {...process.env, TEMP:staging, TMP:staging} });
+    { cwd: root, windowsHide: true, env: {...process.env, TEMP:temp, TMP:temp} });
 const pending = new Map(), diagnostics = [];
 let buffer = Buffer.alloc(0), next = 0;
 

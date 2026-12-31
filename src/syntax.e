@@ -124,8 +124,11 @@ function launch(sequence doc)
     sequence stage = fs:temp_file("",".euphoria-lsp-check-","")
     if not length(stage) or not fs:create_directory(stage,448,0) then return 0 end if
     directory = stage
-    if io:write_file(paths:join(directory,snapshot),doc[SOURCE]) != 1 then return 0 end if
-    sequence error = child:start(paths:utf8(exe),append(args,snapshot),paths:utf8(directory))
+    -- Give eui the same absolute name we check in ex.err. Resolving a
+    -- relative name after chdir can add /private to /var or /tmp on macOS.
+    sequence file = paths:join(directory,snapshot)
+    if io:write_file(file,doc[SOURCE]) != 1 then return 0 end if
+    sequence error = child:start(paths:utf8(exe),append(args,paths:utf8(file)),paths:utf8(directory))
     if length(error) then return 0 end if
     active = doc
     deadline = time()+timeout

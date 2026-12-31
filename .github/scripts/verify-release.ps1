@@ -58,10 +58,12 @@ foreach ($path in 'README.md', 'README.pt-BR.md', 'shots/testing.png', 'shots/te
 $env:EUPHORIA_LSP_SERVER = "$extension/bin/euphoria-lsp$suffix"
 $env:EUPHORIA_DAP = "$portable/bin/euphoria-dap$suffix"
 $env:EUPHORIA_DEBUG_HOOK = "$portable/src/debug_hook.e"
+$failures = @()
 foreach ($suite in 'testing', 'protocol', 'debug', 'lsp-status') {
     & node "$root/tests/$suite.js"
-    if ($LASTEXITCODE) { throw "$suite tests failed." }
+    if ($LASTEXITCODE) { $failures += $suite }
 }
+if ($failures) { throw "Failed test suites on $Platform - $($failures -join ', ')" }
 $checked = [IO.Directory]::CreateDirectory("$root/dist/verified").FullName
 Copy-Item -LiteralPath $vsix, $tools -Destination $checked
 $resolved = [IO.Path]::GetFullPath($stage)
